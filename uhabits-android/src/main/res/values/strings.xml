@@ -140,6 +140,12 @@
     <string name="export_full_backup_summary">Generates a file that contains all your data. This file can be imported back.</string>
     <string name="select_public_backup_folder">Select public backup folder</string>
     <string name="no_public_backup_folder_selected">No folder selected</string>
+    <string name="select_markdown_sync_folder">Markdown sync folder (Syncthing)</string>
+    <string name="no_markdown_sync_folder_selected">No sync folder selected</string>
+    <string name="sync_markdown_now">Sync Markdown now</string>
+    <string name="sync_markdown_now_summary">Merge habit changes with your Syncthing Markdown folder</string>
+    <string name="markdown_sync_completed">Markdown sync completed.</string>
+    <string name="markdown_sync_failed">Markdown sync failed.</string>
     <string name="bug_report_failed">Failed to generate bug report.</string>
     <string name="generate_bug_report">Generate bug report</string>
     <string name="troubleshooting">Troubleshooting</string>

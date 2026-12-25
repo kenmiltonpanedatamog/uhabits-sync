@@ -71,6 +71,7 @@ import org.isoron.uhabits.core.utils.MidnightTimer
 import org.isoron.uhabits.inject.ActivityContext
 import org.isoron.uhabits.inject.ActivityScope
 import org.isoron.uhabits.intents.IntentFactory
+import org.isoron.uhabits.sync.AndroidMarkdownSyncController
 import org.isoron.uhabits.tasks.ExportDBTaskFactory
 import org.isoron.uhabits.tasks.ImportDataTask
 import org.isoron.uhabits.tasks.ImportDataTaskFactory
@@ -93,6 +94,7 @@ const val RESULT_BUG_REPORT = 104
 const val RESULT_REPAIR_DB = 105
 const val REQUEST_OPEN_DOCUMENT = 106
 const val REQUEST_SETTINGS = 107
+const val RESULT_SYNC_MARKDOWN = 108
 
 @Inject
 @ActivityScope
@@ -110,6 +112,7 @@ class ListHabitsScreen(
     private val colorPickerFactory: ColorPickerDialogFactory,
     private val behavior: Lazy<ListHabitsBehavior>,
     private val preferences: Preferences,
+    private val markdownSyncController: AndroidMarkdownSyncController,
     private val rootView: Lazy<ListHabitsRootView>
 ) : CommandRunner.Listener,
     MidnightTimer.MidnightListener,
@@ -181,6 +184,7 @@ class ListHabitsScreen(
             RESULT_EXPORT_DB -> onExportDB()
             RESULT_BUG_REPORT -> behavior.value.onSendBugReport()
             RESULT_REPAIR_DB -> behavior.value.onRepairDB()
+            RESULT_SYNC_MARKDOWN -> onSyncMarkdown()
         }
     }
 
@@ -413,5 +417,20 @@ class ListHabitsScreen(
                 }
             }
         )
+    }
+
+    private fun onSyncMarkdown() {
+        if (!markdownSyncController.isEnabled()) {
+            activity.showMessage(activity.resources.getString(R.string.no_markdown_sync_folder_selected))
+            return
+        }
+        markdownSyncController.syncNow { result ->
+            if (result != null) {
+                refresh()
+                activity.showMessage(activity.resources.getString(R.string.markdown_sync_completed))
+            } else {
+                activity.showMessage(activity.resources.getString(R.string.markdown_sync_failed))
+            }
+        }
     }
 }

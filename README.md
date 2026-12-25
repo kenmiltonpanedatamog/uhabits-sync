@@ -1,119 +1,146 @@
-<h1 align="center">Loop Habit Tracker</h1>
+<div align="center">
+
+<img src="assets/icon.png" alt="uhabits-sync icon" width="84" />
+
+# uhabits-sync
+
+**Loop Habit Tracker with conflict-free Syncthing Markdown sync across all your devices.**
+
+*A fork of [Loop Habit Tracker](https://github.com/iSoron/uhabits) by Álinson Santos Xavier.*
+
+![Platform](https://img.shields.io/badge/Platform-Android-1976D2?style=flat-square)
+![Sync](https://img.shields.io/badge/Sync-Syncthing%20%C2%B7%20Markdown-1E293B?style=flat-square)
+![Upstream](https://img.shields.io/badge/Based%20on-Loop%20Habit%20Tracker-D81B60?style=flat-square)
+![License](https://img.shields.io/badge/License-GPLv3-10B981?style=flat-square)
+
+<br />
+
+<img src="assets/preview.png" alt="uhabits-sync app preview showing light mode, dark mode, and habit calendar" width="760" />
+
+</div>
+
+---
+
+## How It Works
+
+<div align="center">
+  <img src="assets/workflow.png" alt="Three-step Syncthing Markdown sync workflow" width="760" />
+</div>
+
+<br />
+
+1. **Pick a sync folder** — Open **Settings → Markdown sync folder (Syncthing)** and choose any Syncthing-synced folder on each device.
+2. **Track habits offline** — Check off habits, add notes, or update schedules just like usual. Changes save automatically in the background.
+3. **Merged everywhere** — Syncthing transfers files between your devices, and the app merges everyone's updates cleanly whenever you resume it.
+
+Each device writes only to its own folder (`devices/<device-id>/habits.md` plus one `entries-<YYYY>.md` per active year), so two devices never overwrite the same file.
+
+<details>
+<summary><b>See an example of the generated Markdown files</b></summary>
+
+<br />
+
+```text
+Syncthing/uhabits/
+└── devices/
+    ├── pixel-9/
+    │   ├── habits.md
+    │   └── entries-2026.md
+    └── tablet/
+        ├── habits.md
+        └── entries-2026.md
+```
+
+```markdown
+---
+format: uhabits-markdown-sync
+kind: entries
+version: 1
+device_id: pixel-9
+year: 2026
+---
+
+# Habit Entries — 2026 (pixel-9)
+
+| Date | Habit UUID | Habit | Value | Notes | Updated At |
+| --- | --- | --- | --- | --- | --- |
+| 2026-04-12 | 9a8b7c6d... | Meditate | YES | 15 min morning session | 1775980800000 |
+| 2026-04-12 | 3f2e1d0c... | Read books | 50 | Chapter 4 | 1775981100000 |
+```
+
+</details>
+
+---
+
+## Highlights
+
+- **Zero Syncthing conflicts** — Each device writes only to its own folder and merges changes from all devices using latest-change-wins with safe deletion tracking; even external `.sync-conflict-*.md` files merge cleanly.
+- **Tiny file footprint** — Keeps just `1 + active years` files per device (`habits.md` and yearly `entries-<YYYY>.md` files), so historical years are never rewritten and sync stays fast.
+- **Readable in Obsidian & any editor** — Clean Markdown with frontmatter and tables lets you browse, search, or back up your habit history alongside your personal notes.
+- **Full Loop experience intact** — Habit strength scores, flexible schedules, reminders, home-screen widgets, dark mode, SQLite backups, and CSV exports all work exactly as before.
+- **Offline-first & private** — No accounts, no cloud servers, and no ads. Your data stays on devices you control.
+
+---
+
+## Install & Setup
+
+### 1. Get the app
+
+Install the APK on your Android device (or build it directly from source below).
+
+<details>
+<summary><b>Build from source (Android Studio or command line)</b></summary>
+
+<br />
+
+Requires **JDK 17** and the **Android SDK** (see [docs/BUILD.md](docs/BUILD.md) for full environment details).
+
+```bash
+git clone https://github.com/kenmiltonpanedatamog/uhabits-sync.git
+cd uhabits-sync
+./gradlew :uhabits-android:assembleDebug
+```
+
+The built APK will be in `uhabits-android/build/outputs/apk/debug/`.
+
+</details>
+
+### 2. Connect your Syncthing folder
+
+1. Share a folder between your devices in **Syncthing** (for example, `Syncthing/uhabits`).
+2. In **uhabits-sync**, open **Settings → Markdown sync folder (Syncthing)** and select that folder.
+3. Repeat on your other devices — your habits and checkmarks will merge automatically.
+
+---
+
+## Sync & Data Options
+
+Open **Settings** (top-right menu → **Settings**) to manage sync and backups.
+
+| Option | What it does |
+| --- | --- |
+| **Markdown sync folder (Syncthing)** | Choose the shared folder on your device where Markdown sync files are stored. |
+| **Sync Markdown now** | Immediately merge habit changes with your Syncthing folder on demand. |
+| **Import data** | Import an existing Markdown sync file, SQLite backup (`.db`), or CSV archive. |
+| **Export full backup / Export CSV** | Save a standard Loop SQLite backup or spreadsheet export anytime. |
+
+<details>
+<summary><b>More app screenshots (scores, history & home-screen widgets)</b></summary>
+
+<br />
+
 <p align="center">
-  <a href="https://github.com/iSoron/uhabits/releases/latest">
-    <img alt="release" src="https://img.shields.io/github/v/release/iSoron/uhabits" />
-  </a>
-  <a href="https://github.com/iSoron/uhabits/discussions">
-    <img alt="GitHub" src="https://img.shields.io/badge/GitHub-Discussions-%23fc4ebc" />
-  </a>
+  <a href="screenshots/2.png"><img src="screenshots/2.thumb.png" alt="Habit strength score" width="220" /></a>
+  <a href="screenshots/3.png"><img src="screenshots/3.thumb.png" alt="Habit history and calendar" width="220" /></a>
+  <a href="screenshots/6.png"><img src="screenshots/6.thumb.png" alt="Home screen widgets" width="220" /></a>
 </p>
 
-Loop is a mobile app that helps you create and maintain good habits,
-allowing you to achieve your long-term goals. Detailed graphs and statistics
-show you how your habits improved over time. It is completely ad-free and open
-source.
+</details>
 
-<p align="center">
-  <a href="https://play.google.com/store/apps/details?id=org.isoron.uhabits&utm_source=global_co&utm_medium=prtnr&utm_content=Mar2515&utm_campaign=PartBadge&pcampaignid=MKT-AC-global-none-all-co-pr-py-PartBadges-Oct1515-1"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png" height="80px"/></a>
-  <a href="https://f-droid.org/app/org.isoron.uhabits"><img alt="Get it on F-Droid" src="https://f-droid.org/badge/get-it-on.png" height="80px"/></a>
-</p>
+---
 
-## Screenshots
+## Credits & License
 
-[![Main screen][screen1th]][screen1]
-[![Edit habit][screen2th]][screen2]
-[![Habit strength][screen3th]][screen3]
-[![Habit history and streaks][screen4th]][screen4]
-[![Widgets][screen5th]][screen5]
-[![Night mode][screen6th]][screen6]
+**uhabits-sync** is built on **[Loop Habit Tracker](https://github.com/iSoron/uhabits)** by **Álinson Santos Xavier**. All credit for the original app, habit scoring algorithm, UI, and architecture goes to Álinson and the [Loop Habit Tracker contributors](https://github.com/iSoron/uhabits/graphs/contributors).
 
-## Features
-
-* **Beautiful, minimalistic and lightweight interface.** Loop has an elegant and minimalistic interface that is very easy to use, even for first-time users. Highly optimized for speed, the app works well even on older phones.
-
-* **Habit score.** Loop has an advanced formula for calculating the strength of your habits. Every repetition makes your habit stronger and every missed day makes it weaker. A few missed days after a long streak, however, will not completely destroy your progress, unlike many other don't-break-the-chain apps.
-
-* **Flexible schedules.** In addition to daily habits, Loop supports habits with more complex schedules, such as 3 times per week or every other day.
-
-* **Reminders.** Schedule notifications to remind you of your habits. Each habit can have its own reminder, at a chosen time of the day. Easily check or dismiss your habit directly from the notification.
-
-* **Widgets.** Be reminded of your habits whenever you unlock your phone. Colorful widgets allow you to track your habits directly from your home screen, without even opening the app.
-
-* **Take control of your data.** If you want to further analyze your data, or move it to another service, Loop allows you to export it to spreadsheets (CSV) or to a database file (SQLite). For power users, checkmarks can be added through other apps, such as Tasker.
-
-* **No limitations.** Track as many habits as you wish. Loop imposes no artificial limits on how many habits you can have. All features are available to all users. There are no in-app purchases.
-
-* **Completely ad-free and open source.** There are no advertisements, annoying notifications or intrusive permissions in this app, and there will never be. The app is completely open-source (GPLv3).
-
-* **Works offline and respects your privacy.** Loop doesn't require an Internet connection or online account registration. Your confidential data is never sent to anyone. Neither the developers nor any third-parties have access to it.
-
-## Installing
-
-The easiest way to install Loop is through the [Google Play Store][playstore] or [F-Droid][fdroid].
-You may also download and install the APK from the [releases page][releases];
-note, however, that the app will not be updated automatically.  To build this
-app from the source code, see [build instructions][build].
-
-## Contributing
-
-Loop is an open source project developed entirely by volunteers. If you would
-like to contribute to the project, you are very welcome. There are many ways to
-contribute, even if you are not a software developer.
-
-* **Report bugs, suggest features.** The easiest way to contribute is to simply
-  use the app and let us know if you find any problems or have any suggestions
-  to improve it. To report a problem, please [create a new bug report](https://github.com/iSoron/uhabits/issues/new/choose).
-  To request a new feature or vote on existing feature requests, please visit
-  our [GitHub Discussions page](https://github.com/iSoron/uhabits/discussions/categories/feature-requests).
-  If you would like to receive the newest versions of the app
-  earlier than everyone else, [join our open beta on Google Play][beta].
-
-* **Spread the word.** If you like the app, share it with your family, friends
-  and colleagues. You can also rate and review the app on Google Play Store, to help
-  other users find it more easily.
-
-* **Translate the app into your own language.** If you are not a native English
-  speaker, and would like to see the app translated into your own language,
-  please join our [open translation project][poedit]. If the translation
-  is already completed, you are also very welcome to join and proofread it.
-
-* **Write some code.** If you are an Android developer, you are very welcome to
-  contribute with code. Please see the [guidelines](https://github.com/iSoron/uhabits/blob/dev/docs/GUIDELINES.md).
-
-## License
-
-<img align="right" alt="GPL v3" src="https://www.gnu.org/graphics/gplv3-88x31.png">
-
-  Copyright (C) 2016-2025 Álinson Santos Xavier <isoron@gmail.com>
-
-  Loop Habit Tracker is free software: you can redistribute it and/or modify
-  it under the terms of the GNU General Public License as published by the
-  Free Software Foundation, either version 3 of the License, or (at your
-  option) any later version.
-
-  Loop Habit Tracker is distributed in the hope that it will be useful, but
-  WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
-  or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
-  more details.
-
-  You should have received a copy of the GNU General Public License along
-  with this program. If not, see <https://www.gnu.org/licenses/>.
-
-[screen1]: screenshots/1.png
-[screen2]: screenshots/2.png
-[screen3]: screenshots/3.png
-[screen4]: screenshots/4.png
-[screen5]: screenshots/5.png
-[screen6]: screenshots/6.png
-[screen1th]: screenshots/1.thumb.png
-[screen2th]: screenshots/2.thumb.png
-[screen3th]: screenshots/3.thumb.png
-[screen4th]: screenshots/4.thumb.png
-[screen5th]: screenshots/5.thumb.png
-[screen6th]: screenshots/6.thumb.png
-[poedit]: https://translate.loophabits.org
-[playstore]: https://play.google.com/store/apps/details?id=org.isoron.uhabits
-[releases]: https://github.com/iSoron/uhabits/releases
-[fdroid]: https://f-droid.org/app/org.isoron.uhabits
-[build]: https://github.com/iSoron/uhabits/blob/dev/docs/BUILD.md
-[beta]: https://play.google.com/apps/testing/org.isoron.uhabits
+Licensed under the **GNU General Public License v3.0 (GPLv3)** — see [LICENSE.txt](LICENSE.txt) for details.

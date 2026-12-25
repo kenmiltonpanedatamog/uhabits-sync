@@ -140,6 +140,11 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
                 Log.e("ListHabitActivity", "TaskRunner failed", e)
             }
         }
+        appComponent.markdownSyncController.syncNow { result ->
+            if (result != null && (result.habitsAdded > 0 || result.habitsUpdated > 0 || result.habitsDeleted > 0 || result.entriesApplied > 0)) {
+                screen.refresh()
+            }
+        }
         if (prefs.theme == THEME_DARK && prefs.isPureBlackEnabled != pureBlack) {
             restartWithFade(ListHabitsActivity::class.java)
         }

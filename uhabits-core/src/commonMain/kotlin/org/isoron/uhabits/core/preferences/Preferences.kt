@@ -27,6 +27,8 @@ import org.isoron.uhabits.core.models.HabitList
 import org.isoron.uhabits.core.ui.ThemeSwitcher
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 open class Preferences(private val storage: Storage) {
     private val listeners: MutableList<Listener>
@@ -216,6 +218,35 @@ open class Preferences(private val storage: Storage) {
         set(value) {
             storage.putBoolean("pref_unknown_enabled", value)
             for (l in listeners) l.onQuestionMarksChanged()
+        }
+
+    @OptIn(ExperimentalUuidApi::class)
+    open var syncDeviceId: String
+        get() {
+            val existing = storage.getString("pref_sync_device_id", "")
+            if (existing.isNotBlank()) return existing
+            val generated = "device-" + Uuid.random().toHexString().take(8)
+            storage.putString("pref_sync_device_id", generated)
+            return generated
+        }
+        set(value) {
+            storage.putString("pref_sync_device_id", value)
+        }
+
+    open var markdownSyncFolderUri: String?
+        get() = storage.getString("pref_markdown_sync_folder", "").ifBlank { null }
+        set(value) {
+            if (value.isNullOrBlank()) {
+                storage.remove("pref_markdown_sync_folder")
+            } else {
+                storage.putString("pref_markdown_sync_folder", value)
+            }
+        }
+
+    open var lastMarkdownSyncTimestamp: Long
+        get() = storage.getLong("pref_last_markdown_sync_timestamp", 0L)
+        set(value) {
+            storage.putLong("pref_last_markdown_sync_timestamp", value)
         }
 
     /**

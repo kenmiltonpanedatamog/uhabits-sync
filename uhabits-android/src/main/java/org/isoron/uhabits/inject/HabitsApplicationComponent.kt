@@ -50,6 +50,7 @@ import org.isoron.uhabits.io.AndroidLogging
 import org.isoron.uhabits.notifications.AndroidNotificationTray
 import org.isoron.uhabits.preferences.SharedPreferencesStorage
 import org.isoron.uhabits.receivers.ReminderController
+import org.isoron.uhabits.sync.AndroidMarkdownSyncController
 import org.isoron.uhabits.utils.DatabaseUtils
 import org.isoron.uhabits.widgets.WidgetUpdater
 import java.io.File
@@ -70,6 +71,7 @@ abstract class HabitsApplicationComponent(
     abstract val intentFactory: IntentFactory
     abstract val intentParser: IntentParser
     abstract val logging: Logging
+    abstract val markdownSyncController: AndroidMarkdownSyncController
     abstract val midnightTimer: MidnightTimer
     abstract val modelFactory: ModelFactory
     abstract val notificationTray: NotificationTray

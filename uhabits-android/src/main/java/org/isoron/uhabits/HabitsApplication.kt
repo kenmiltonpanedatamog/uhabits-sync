@@ -29,6 +29,7 @@ import org.isoron.uhabits.core.reminders.ReminderScheduler
 import org.isoron.uhabits.core.ui.NotificationTray
 import org.isoron.uhabits.inject.HabitsApplicationComponent
 import org.isoron.uhabits.inject.create
+import org.isoron.uhabits.sync.AndroidMarkdownSyncController
 import org.isoron.uhabits.utils.DatabaseUtils
 import org.isoron.uhabits.widgets.WidgetUpdater
 import java.io.File
@@ -42,6 +43,7 @@ class HabitsApplication : Application() {
     private lateinit var widgetUpdater: WidgetUpdater
     private lateinit var reminderScheduler: ReminderScheduler
     private lateinit var notificationTray: NotificationTray
+    private lateinit var markdownSyncController: AndroidMarkdownSyncController
 
     override fun onCreate() {
         super.onCreate()
@@ -86,6 +88,9 @@ class HabitsApplication : Application() {
         notificationTray = component.notificationTray
         notificationTray.startListening()
 
+        markdownSyncController = component.markdownSyncController
+        markdownSyncController.startListening()
+
         val taskRunner = component.taskRunner
         taskRunner.execute {
             reminderScheduler.scheduleAll()
@@ -94,6 +99,7 @@ class HabitsApplication : Application() {
     }
 
     override fun onTerminate() {
+        markdownSyncController.stopListening()
         reminderScheduler.stopListening()
         widgetUpdater.stopListening()
         notificationTray.stopListening()

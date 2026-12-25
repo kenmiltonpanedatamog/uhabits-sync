@@ -45,6 +45,7 @@ import org.isoron.uhabits.activities.habits.list.RESULT_EXPORT_CSV
 import org.isoron.uhabits.activities.habits.list.RESULT_EXPORT_DB
 import org.isoron.uhabits.activities.habits.list.RESULT_IMPORT_DATA
 import org.isoron.uhabits.activities.habits.list.RESULT_REPAIR_DB
+import org.isoron.uhabits.activities.habits.list.RESULT_SYNC_MARKDOWN
 import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.core.ui.NotificationTray
 import org.isoron.uhabits.notifications.AndroidNotificationTray.Companion.createAndroidNotificationChannel
@@ -78,6 +79,19 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
                 updatePublicBackupFolderSummary()
                 return
             }
+            MARKDOWN_SYNC_FOLDER_REQUEST_CODE -> {
+                val uri = data?.data ?: return
+                val flags =
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                requireContext().contentResolver.takePersistableUriPermission(uri, flags)
+                prefs.markdownSyncFolderUri = uri.toString()
+                updateMarkdownSyncFolderSummary()
+                val appContext = requireContext().applicationContext
+                if (appContext is HabitsApplication) {
+                    appContext.component.markdownSyncController.syncNow()
+                }
+                return
+            }
         }
         super.onActivityResult(requestCode, resultCode, data)
     }
@@ -95,6 +109,7 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
         setResultOnPreferenceClick("exportDB", RESULT_EXPORT_DB)
         setResultOnPreferenceClick("repairDB", RESULT_REPAIR_DB)
         setResultOnPreferenceClick("bugReport", RESULT_BUG_REPORT)
+        setResultOnPreferenceClick("syncMarkdownNow", RESULT_SYNC_MARKDOWN)
     }
 
     override fun onCreatePreferences(bundle: Bundle?, s: String?) {
@@ -151,6 +166,16 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
                 startActivityForResult(intent, PUBLIC_BACKUP_REQUEST_CODE)
                 return true
             }
+            "markdownSyncFolder" -> {
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                intent.addFlags(
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                        Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                        Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+                )
+                startActivityForResult(intent, MARKDOWN_SYNC_FOLDER_REQUEST_CODE)
+                return true
+            }
         }
         return super.onPreferenceTreeClick(preference)
     }
@@ -166,6 +191,7 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
         }
         updateWeekdayPreference()
         updatePublicBackupFolderSummary()
+        updateMarkdownSyncFolderSummary()
 
         findPreference("reminderSound").isVisible = false
     }
@@ -242,6 +268,18 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
         pref.summary = path ?: uriString
     }
 
+    private fun updateMarkdownSyncFolderSummary() {
+        val pref = findPreference("markdownSyncFolder") ?: return
+        val uriString = prefs.markdownSyncFolderUri
+        if (uriString == null) {
+            pref.summary = getString(R.string.no_markdown_sync_folder_selected)
+            return
+        }
+        val uri = Uri.parse(uriString)
+        val path = fullPathFor(uri)
+        pref.summary = path ?: uriString
+    }
+
     private fun fullPathFor(uri: Uri): String? {
         return when (uri.scheme) {
             "content" -> {
@@ -264,5 +302,6 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
     companion object {
         private const val RINGTONE_REQUEST_CODE = 1
         private const val PUBLIC_BACKUP_REQUEST_CODE = 2
+        private const val MARKDOWN_SYNC_FOLDER_REQUEST_CODE = 3
     }
 }
